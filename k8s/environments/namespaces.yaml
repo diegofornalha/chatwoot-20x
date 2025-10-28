@@ -1,0 +1,46 @@
+---
+# Namespace para ambiente de Preview/Development
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: chatwoot-preview
+  labels:
+    environment: preview
+    app: chatwoot
+---
+# Namespace para ambiente de Production
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: chatwoot-prod
+  labels:
+    environment: production
+    app: chatwoot
+---
+# ResourceQuota para Preview (limitar recursos)
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: preview-quota
+  namespace: chatwoot-preview
+spec:
+  hard:
+    requests.cpu: "4"
+    requests.memory: 8Gi
+    limits.cpu: "8"
+    limits.memory: 16Gi
+    persistentvolumeclaims: "5"
+---
+# ResourceQuota para Production (mais recursos)
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: prod-quota
+  namespace: chatwoot-prod
+spec:
+  hard:
+    requests.cpu: "16"
+    requests.memory: 32Gi
+    limits.cpu: "32"
+    limits.memory: 64Gi
+    persistentvolumeclaims: "10"

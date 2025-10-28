@@ -1,0 +1,18 @@
+# Base configuration shared between environments
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - postgres-deployment.yaml
+  - redis-deployment.yaml
+  - chatwoot-deployment.yaml
+  - services.yaml
+  - pvcs.yaml
+
+commonLabels:
+  app: chatwoot
+  version: v4.7.0
+
+images:
+  - name: chatwoot/chatwoot
+    newTag: latest

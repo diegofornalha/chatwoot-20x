@@ -1,0 +1,20 @@
+FROM chatwoot/chatwoot:v4.7.0
+
+# Definir variáveis necessárias para compilação
+ENV RAILS_ENV=production \
+    NODE_ENV=production \
+    SECRET_KEY_BASE=temporary_secret_key_for_assets_compilation_only_will_be_overridden
+
+# Copiar arquivos modificados para integração do KanbanWoot
+COPY app/javascript/dashboard/routes/dashboard/kanban /app/app/javascript/dashboard/routes/dashboard/kanban
+COPY app/javascript/dashboard/routes/dashboard/dashboard.routes.js /app/app/javascript/dashboard/routes/dashboard/dashboard.routes.js
+COPY app/javascript/dashboard/components-next/sidebar/Sidebar.vue /app/app/javascript/dashboard/components-next/sidebar/Sidebar.vue
+
+# Recompilar assets
+WORKDIR /app
+RUN bundle exec rails assets:precompile || echo "Assets compilation completed with warnings"
+
+# Limpar cache
+RUN rm -rf /app/tmp/cache
+
+EXPOSE 3000

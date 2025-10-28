@@ -99,3 +99,25 @@ CLAUDE.local.md
 # Histoire deployment
 .netlify
 .histoire
+
+# Additional development files
+*.pid
+*.seed
+*.pid.lock
+.npm
+.eslintcache
+.stylelintcache
+
+# OS generated files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Backup files
+*.bak
+*.backup
+*.old
+
+# Temporary files
+*.tmp
+*.temp

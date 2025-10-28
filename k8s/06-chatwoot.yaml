@@ -1,0 +1,150 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: chatwoot-storage-pvc
+  namespace: chatwoot
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 20Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chatwoot-web
+  namespace: chatwoot
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: chatwoot-web
+  template:
+    metadata:
+      labels:
+        app: chatwoot-web
+    spec:
+      initContainers:
+      # Wait for PostgreSQL to be ready
+      - name: wait-for-postgres
+        image: busybox:latest
+        command: ['sh', '-c', 'until nc -z postgres-service.chatwoot.svc.cluster.local 5432; do echo waiting for postgres; sleep 2; done;']
+      # Wait for Redis to be ready
+      - name: wait-for-redis
+        image: busybox:latest
+        command: ['sh', '-c', 'until nc -z redis-service.chatwoot.svc.cluster.local 6379; do echo waiting for redis; sleep 2; done;']
+      # Run database migrations
+      - name: migrate-database
+        image: chatwoot/chatwoot:v4.7.0
+        envFrom:
+        - configMapRef:
+            name: chatwoot-config
+        - secretRef:
+            name: chatwoot-secrets
+        env:
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: chatwoot-secrets
+              key: POSTGRES_PASSWORD
+        command: ['bundle', 'exec', 'rails', 'db:chatwoot_prepare']
+        volumeMounts:
+        - name: chatwoot-storage
+          mountPath: /app/storage
+      containers:
+      - name: chatwoot-web
+        image: chatwoot/chatwoot:v4.7.0
+        ports:
+        - containerPort: 3000
+        envFrom:
+        - configMapRef:
+            name: chatwoot-config
+        - secretRef:
+            name: chatwoot-secrets
+        command: ['bundle', 'exec', 'puma', '-C', 'config/puma.rb']
+        volumeMounts:
+        - name: chatwoot-storage
+          mountPath: /app/storage
+        - name: chatwoot-storage
+          mountPath: /app/public/uploads
+        resources:
+          requests:
+            memory: "1Gi"
+            cpu: "500m"
+          limits:
+            memory: "2Gi"
+            cpu: "1000m"
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 3000
+          initialDelaySeconds: 120
+          periodSeconds: 30
+          timeoutSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 3000
+          initialDelaySeconds: 60
+          periodSeconds: 10
+      volumes:
+      - name: chatwoot-storage
+        persistentVolumeClaim:
+          claimName: chatwoot-storage-pvc
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chatwoot-sidekiq
+  namespace: chatwoot
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: chatwoot-sidekiq
+  template:
+    metadata:
+      labels:
+        app: chatwoot-sidekiq
+    spec:
+      containers:
+      - name: chatwoot-sidekiq
+        image: chatwoot/chatwoot:v4.7.0
+        envFrom:
+        - configMapRef:
+            name: chatwoot-config
+        - secretRef:
+            name: chatwoot-secrets
+        command: ['bundle', 'exec', 'sidekiq', '-C', 'config/sidekiq.yml']
+        volumeMounts:
+        - name: chatwoot-storage
+          mountPath: /app/storage
+        - name: chatwoot-storage
+          mountPath: /app/public/uploads
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"
+      volumes:
+      - name: chatwoot-storage
+        persistentVolumeClaim:
+          claimName: chatwoot-storage-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chatwoot-service
+  namespace: chatwoot
+spec:
+  selector:
+    app: chatwoot-web
+  ports:
+    - port: 3000
+      targetPort: 3000
+      nodePort: 30080
+  type: NodePort

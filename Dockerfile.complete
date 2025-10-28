@@ -1,0 +1,54 @@
+# Dockerfile completo para Chatwoot com KanbanWoot integrado
+# Build em múltiplos estágios para compilar assets
+
+# Estágio 1: Builder com Node.js
+FROM chatwoot/chatwoot:v4.7.0 as builder
+
+# Instalar Node.js e pnpm (Alpine Linux)
+RUN apk add --no-cache \
+    nodejs \
+    npm \
+    yarn \
+    python3 \
+    make \
+    g++ \
+    && npm install -g pnpm@10
+
+WORKDIR /app
+
+# Copiar package files primeiro para cache de dependências
+COPY package.json pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
+
+# Copiar arquivos modificados do KanbanWoot
+COPY app/javascript/dashboard/routes/dashboard/kanban /app/app/javascript/dashboard/routes/dashboard/kanban
+COPY app/javascript/dashboard/routes/dashboard/dashboard.routes.js /app/app/javascript/dashboard/routes/dashboard/dashboard.routes.js
+COPY app/javascript/dashboard/components-next/sidebar/Sidebar.vue /app/app/javascript/dashboard/components-next/sidebar/Sidebar.vue
+
+# Definir variáveis de ambiente para build
+ENV RAILS_ENV=production \
+    NODE_ENV=production \
+    SECRET_KEY_BASE=temp_key_for_assets_only \
+    FRONTEND_URL=http://195.35.19.73:30080
+
+# Compilar assets com Vite
+RUN pnpm build
+
+# Compilar assets Rails
+RUN bundle exec rails assets:precompile
+
+# Estágio 2: Imagem final
+FROM chatwoot/chatwoot:v4.7.0
+
+# Copiar assets compilados do builder
+COPY --from=builder /app/public/vite /app/public/vite
+COPY --from=builder /app/public/assets /app/public/assets
+COPY --from=builder /app/public/packs /app/public/packs
+COPY --from=builder /app/app/javascript/dashboard/routes/dashboard/kanban /app/app/javascript/dashboard/routes/dashboard/kanban
+COPY --from=builder /app/app/javascript/dashboard/routes/dashboard/dashboard.routes.js /app/app/javascript/dashboard/routes/dashboard/dashboard.routes.js
+COPY --from=builder /app/app/javascript/dashboard/components-next/sidebar/Sidebar.vue /app/app/javascript/dashboard/components-next/sidebar/Sidebar.vue
+
+# Limpar cache
+RUN rm -rf /app/tmp/cache
+
+EXPOSE 3000

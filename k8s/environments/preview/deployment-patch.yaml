@@ -1,0 +1,44 @@
+# Preview-specific deployment patches
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chatwoot-web
+spec:
+  replicas: 1
+  template:
+    spec:
+      containers:
+      - name: chatwoot
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"
+        env:
+        - name: WEB_CONCURRENCY
+          value: "1"
+        - name: RAILS_MAX_THREADS
+          value: "3"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chatwoot-worker
+spec:
+  replicas: 1
+  template:
+    spec:
+      containers:
+      - name: chatwoot-worker
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "250m"
+        env:
+        - name: SIDEKIQ_CONCURRENCY
+          value: "5"

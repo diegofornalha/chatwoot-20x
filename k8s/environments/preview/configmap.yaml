@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: chatwoot-config
+  namespace: chatwoot-preview
+data:
+  RAILS_ENV: "staging"
+  LOG_LEVEL: "debug"
+  FRONTEND_URL: "https://preview.chatwoot.local"
+  FORCE_SSL: "false"
+  ENABLE_ACCOUNT_SIGNUP: "true"
+  REDIS_URL: "redis://chatwoot-redis:6379"
+  POSTGRES_HOST: "chatwoot-postgres"
+  POSTGRES_DATABASE: "chatwoot_preview"
+  ACTIVE_STORAGE_SERVICE: "local"
+  RAILS_LOG_TO_STDOUT: "true"
+  USE_INBOX_AVATAR_FOR_BOT: "true"
+  MAILER_SENDER_EMAIL: "preview@chatwoot.local"
+  INSTALLATION_ENV: "preview"
+  # Feature flags para preview
+  FEATURE_CAPTAIN_ENABLED: "true"
+  FEATURE_EXPERIMENTAL: "true"
+  # Limites mais baixos para preview
+  SIDEKIQ_CONCURRENCY: "5"
+  RAILS_MAX_THREADS: "3"

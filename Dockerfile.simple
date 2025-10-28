@@ -1,0 +1,15 @@
+# Dockerfile simplificado - deixa Rails compilar os assets
+
+FROM chatwoot/chatwoot:v4.7.0
+
+# Copiar arquivos modificados
+COPY app/javascript/dashboard/routes/dashboard/kanban /app/app/javascript/dashboard/routes/dashboard/kanban
+COPY app/javascript/dashboard/routes/dashboard/dashboard.routes.js /app/app/javascript/dashboard/routes/dashboard/dashboard.routes.js
+COPY app/javascript/dashboard/components-next/sidebar/Sidebar.vue /app/app/javascript/dashboard/components-next/sidebar/Sidebar.vue
+
+WORKDIR /app
+
+# Os assets serão compilados quando o container iniciar
+# O Chatwoot tem suporte a assets pré-compilados nativamente
+
+EXPOSE 3000

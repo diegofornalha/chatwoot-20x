@@ -303,6 +303,13 @@ const menuItems = computed(() => {
       ],
     },
     {
+      name: 'KanbanWoot',
+      label: 'Kanban Board',
+      icon: 'i-lucide-columns',
+      to: accountScopedRoute('kanban_contacts'),
+      activeOn: ['kanban_contacts', 'kanban_conversations'],
+    },
+    {
       name: 'Reports',
       label: t('SIDEBAR.REPORTS'),
       icon: 'i-lucide-chart-spline',

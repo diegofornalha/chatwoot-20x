@@ -1,0 +1,68 @@
+# Production-specific deployment patches
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chatwoot-web
+spec:
+  replicas: 3
+  template:
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - chatwoot-web
+              topologyKey: kubernetes.io/hostname
+      containers:
+      - name: chatwoot
+        resources:
+          requests:
+            memory: "2Gi"
+            cpu: "1"
+          limits:
+            memory: "4Gi"
+            cpu: "2"
+        env:
+        - name: WEB_CONCURRENCY
+          value: "4"
+        - name: RAILS_MAX_THREADS
+          value: "10"
+        livenessProbe:
+          httpGet:
+            path: /health_check
+            port: 3000
+          initialDelaySeconds: 60
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health_check/database
+            port: 3000
+          initialDelaySeconds: 30
+          periodSeconds: 5
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chatwoot-worker
+spec:
+  replicas: 2
+  template:
+    spec:
+      containers:
+      - name: chatwoot-worker
+        resources:
+          requests:
+            memory: "1Gi"
+            cpu: "500m"
+          limits:
+            memory: "2Gi"
+            cpu: "1"
+        env:
+        - name: SIDEKIQ_CONCURRENCY
+          value: "25"

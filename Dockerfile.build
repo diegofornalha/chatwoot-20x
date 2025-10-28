@@ -1,0 +1,57 @@
+# Multi-stage build para compilar assets do Chatwoot com KanbanWoot
+
+# Estágio 1: Builder com todas as ferramentas
+FROM chatwoot/chatwoot:v4.7.0 as builder
+
+USER root
+
+# Instalar Node.js 18 e pnpm 10
+RUN apk add --no-cache \
+    nodejs \
+    npm \
+    python3 \
+    make \
+    g++ \
+    git
+
+# Instalar pnpm 10
+RUN npm install -g pnpm@10.2.0
+
+WORKDIR /app
+
+# Copiar arquivos do projeto (todos os arquivos necessários para build)
+COPY . /app/
+
+# Instalar dependências
+RUN pnpm install --frozen-lockfile
+
+# Definir variáveis de ambiente para build
+ENV RAILS_ENV=production \
+    NODE_ENV=production \
+    SECRET_KEY_BASE=dummy_key_for_compilation \
+    FRONTEND_URL=http://195.35.19.73:30080
+
+# Compilar assets com Vite
+RUN pnpm vite build
+
+# Compilar assets Rails
+RUN bundle exec rails assets:precompile
+
+# Estágio 2: Imagem final limpa
+FROM chatwoot/chatwoot:v4.7.0
+
+# Copiar apenas os assets compilados
+COPY --from=builder /app/public/vite /app/public/vite
+COPY --from=builder /app/public/assets /app/public/assets
+COPY --from=builder /app/public/packs /app/public/packs
+
+# Copiar os arquivos fonte modificados (para referência)
+COPY --from=builder /app/app/javascript/dashboard/routes/dashboard/kanban /app/app/javascript/dashboard/routes/dashboard/kanban
+COPY --from=builder /app/app/javascript/dashboard/routes/dashboard/dashboard.routes.js /app/app/javascript/dashboard/routes/dashboard/dashboard.routes.js
+COPY --from=builder /app/app/javascript/dashboard/components-next/sidebar/Sidebar.vue /app/app/javascript/dashboard/components-next/sidebar/Sidebar.vue
+
+# Limpar cache
+RUN rm -rf /app/tmp/cache
+
+WORKDIR /app
+EXPOSE 3000

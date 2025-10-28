@@ -1,0 +1,7 @@
+{
+  "kanban": {
+    "opening": "Opening Kanban Board...",
+    "opening_description": "The Kanban Board is being opened in a new tab.",
+    "click_here": "Click here if it doesn't open automatically"
+  }
+}

@@ -1,0 +1,38 @@
+# Preview/Staging environment configuration
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: chatwoot-preview
+
+bases:
+  - ../../base
+
+resources:
+  - configmap.yaml
+  - ingress.yaml
+
+patchesStrategicMerge:
+  - deployment-patch.yaml
+
+configMapGenerator:
+  - name: chatwoot-env-specific
+    literals:
+      - ENVIRONMENT=preview
+      - DEBUG=true
+
+secretGenerator:
+  - name: chatwoot-secrets
+    literals:
+      - SECRET_KEY_BASE=preview-secret-key-base-change-this
+      - POSTGRES_PASSWORD=preview-password-change-this
+      - REDIS_PASSWORD=preview-redis-password
+
+replicas:
+  - name: chatwoot-web
+    count: 1
+  - name: chatwoot-worker
+    count: 1
+
+images:
+  - name: chatwoot/chatwoot
+    newTag: preview-latest
