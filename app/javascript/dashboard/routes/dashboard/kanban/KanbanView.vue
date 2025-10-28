@@ -40,11 +40,11 @@ onMounted(() => {
 </script>
 
 <template>
-  <!-- Iframe em tela cheia absoluta, sem bordas ou padding -->
+  <!-- Iframe ocupando área de conteúdo (respeitando sidebar de 200px) -->
   <iframe
     ref="kanbanFrame"
     :src="kanbanUrl"
-    class="absolute inset-0 w-full h-full border-0"
+    class="w-full h-full border-0"
     allow="fullscreen"
     sandbox="allow-same-origin allow-scripts allow-popups allow-forms"
     @load="handleLoad"
