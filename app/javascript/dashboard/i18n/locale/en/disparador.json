@@ -1,0 +1,10 @@
+{
+  "disparador": {
+    "loading": "Loading Disparador...",
+    "loadErrorTitle": "Error loading Disparador",
+    "loadErrorDescription": "We couldn't load Disparador. Please try again.",
+    "openInNewTab": "Open in new tab"
+  }
+}
+
+

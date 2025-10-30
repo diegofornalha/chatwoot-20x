@@ -47,6 +47,7 @@ COPY --from=builder /app/public/packs /app/public/packs
 
 # Copiar os arquivos fonte modificados (para referência)
 COPY --from=builder /app/app/javascript/dashboard/routes/dashboard/kanban /app/app/javascript/dashboard/routes/dashboard/kanban
+COPY --from=builder /app/app/javascript/dashboard/routes/dashboard/disparador /app/app/javascript/dashboard/routes/dashboard/disparador
 COPY --from=builder /app/app/javascript/dashboard/routes/dashboard/dashboard.routes.js /app/app/javascript/dashboard/routes/dashboard/dashboard.routes.js
 COPY --from=builder /app/app/javascript/dashboard/components-next/sidebar/Sidebar.vue /app/app/javascript/dashboard/components-next/sidebar/Sidebar.vue
 

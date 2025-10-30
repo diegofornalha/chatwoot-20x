@@ -2,6 +2,13 @@
   "kanban": {
     "opening": "Opening Kanban Board...",
     "opening_description": "The Kanban Board is being opened in a new tab.",
-    "click_here": "Click here if it doesn't open automatically"
+    "click_here": "Click here if it doesn't open automatically",
+    "loading": "Loading Kanban Board...",
+    "error": "Error",
+    "title": "Kanban Board",
+    "unset": "Not set",
+    "noName": "No name",
+    "noContacts": "No contacts",
+    "moveError": "Failed to move contact"
   }
 }

@@ -14,6 +14,9 @@ Rails.application.routes.draw do
   else
     root to: 'dashboard#index'
 
+    # Custom redirect for Disparador - MUST BE BEFORE wildcard
+    get '/app/accounts/:account_id/disparador', to: 'disparador_redirect#redirect', as: 'app_disparador'
+
     get '/app', to: 'dashboard#index'
     get '/app/*params', to: 'dashboard#index'
     get '/app/accounts/:account_id/settings/inboxes/new/twitter', to: 'dashboard#index', as: 'app_new_twitter_inbox'
