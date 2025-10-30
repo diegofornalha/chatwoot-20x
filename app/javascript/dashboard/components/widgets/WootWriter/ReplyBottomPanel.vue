@@ -277,6 +277,10 @@ export default {
     toggleInsertArticle() {
       this.$emit('toggleInsertArticle');
     },
+    openDisparador() {
+      // Abre Disparador em nova aba
+      window.open('https://disparador.agentesintegrados.com', '_blank');
+    },
   },
 };
 </script>
@@ -414,6 +418,13 @@ export default {
       />
     </div>
     <div class="right-wrap">
+      <NextButton
+        label="Envio em Massa"
+        sm
+        color="green"
+        class="flex-shrink-0 mr-2"
+        @click="openDisparador"
+      />
       <NextButton
         :label="sendButtonText"
         type="submit"
